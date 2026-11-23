@@ -5,5 +5,5 @@ import ro.mycode.app.category.dtos.CategoryResponse;
 import ro.mycode.app.category.exceptions.CategoryAlreadyExistsException;
 
 public interface CategoryCommandService {
-    CategoryResponse createCategory(CategoryCreateRequest categoryCreateRequest) throws CategoryAlreadyExistsException;
+    CategoryResponse createCategory(CategoryCreateRequest categoryCreateRequest);
 }

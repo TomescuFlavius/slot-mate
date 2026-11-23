@@ -16,31 +16,25 @@ import java.util.List;
 @RequestMapping("/api/categories")
 @Slf4j
 public class CategoryController {
-    private CategoryCommandService categoryCommandService;
-    private CategoryQueryService categoryQueryService;
+    private final CategoryCommandService categoryCommandService;
+    private final CategoryQueryService categoryQueryService;
 
     public CategoryController(CategoryCommandService categoryCommandService, CategoryQueryService categoryQueryService) {
         this.categoryCommandService = categoryCommandService;
         this.categoryQueryService = categoryQueryService;
-
     }
 
-
-
-
-    @GetMapping("")
+    @GetMapping
     public ResponseEntity<List<CategoryResponse>> findAllCategories() {
-        log.info("HTTP GET /api/categories/all");
-        return ResponseEntity.status(HttpStatus.OK).body(categoryQueryService.getAllCategories().categoryResponseList());
+        log.info("HTTP GET /api/categories");
+        List<CategoryResponse> categories = categoryQueryService.getAllCategories().categoryResponseList();
+        return ResponseEntity.ok(categories);
     }
 
-    @PostMapping()
+    @PostMapping
     public ResponseEntity<CategoryResponse> createCategory(@Valid @RequestBody CategoryCreateRequest categoryCreateRequest) {
-        log.info("HTTP POST /api/categories/");
-        return ResponseEntity.status(HttpStatus.CREATED).body(categoryCommandService.createCategory(categoryCreateRequest));
+        log.info("HTTP POST /api/categories");
+        CategoryResponse created = categoryCommandService.createCategory(categoryCreateRequest);
+        return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
-
-
-
-
 }

@@ -17,8 +17,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.when;
 
 
@@ -56,21 +55,26 @@ public class CategoryQueryServiceTest {
     @Test
     void getCategoriesReturnEmptyList() {
         when(categoryRepository.findAll()).thenReturn(new ArrayList<>());
-        assertThrows(CategoryNotFoundException.class, () -> categoryQueryService.getAllCategories());
+        CategoryResponseList actual = categoryQueryService.getAllCategories();
+        assertNotNull(actual);
+        assertTrue(actual.categoryResponseList().isEmpty());
     }
 
     @Test
     void getCategoriesReturnsSortedAlphabetically() {
-        Category a = new Category(UUID.randomUUID(),"Z");
-        Category b = new Category(UUID.randomUUID(),"B");
-        Category c = new Category(UUID.randomUUID(),"V");
-        List<Category> categories = new ArrayList<>(List.of(a,b,c));
-        categories.sort(Comparator.comparing(Category::getName));
-        when(categoryRepository.findAll()).thenReturn(categories);
-        CategoryResponseList actual=categoryQueryService.getAllCategories();
-        List<String> expected=List.of("B","V","Z");
-        List<String> actualNames=actual.categoryResponseList().stream().map(CategoryResponse::name).toList();
-        assertEquals(expected, actualNames);
+        Category a = new Category(UUID.randomUUID(), "Z");
+        Category b = new Category(UUID.randomUUID(), "B");
+        Category c = new Category(UUID.randomUUID(), "V");
+        List<Category> unsortedCategories = new ArrayList<>(List.of(a, b, c));
 
+        when(categoryRepository.findAll()).thenReturn(unsortedCategories);
+
+        CategoryResponseList actual = categoryQueryService.getAllCategories();
+
+        List<String> expected = List.of("B", "V", "Z");
+        List<String> actualNames = actual.categoryResponseList().stream()
+                .map(CategoryResponse::name)
+                .toList();
+        assertEquals(expected, actualNames);
     }
 }

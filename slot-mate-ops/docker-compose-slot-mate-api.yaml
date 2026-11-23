@@ -5,7 +5,7 @@ services:
       MYSQL_ROOT_PASSWORD: root
       MYSQL_DATABASE: slotmate
     ports:
-      - 3030:3306
+      - "3030:3306"
     volumes:
       - mysql_data:/var/lib/mysql
     healthcheck:
@@ -17,7 +17,7 @@ services:
     restart: unless-stopped
 
   app:
-    image: flavius14/slot-mate-api:1.0
+    image: flavius14/slot-mate-api:1.1
     ports:
       - "8085:8085"
     environment:
@@ -27,8 +27,7 @@ services:
     depends_on:
       mysql:
         condition: service_healthy
-    restart:
-      unless-stopped
+    restart: unless-stopped
 
 volumes:
   mysql_data:
