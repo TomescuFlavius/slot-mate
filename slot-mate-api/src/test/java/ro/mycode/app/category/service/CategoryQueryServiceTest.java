@@ -17,6 +17,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 
+import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.when;
 
@@ -49,7 +50,7 @@ public class CategoryQueryServiceTest {
                 .map(category -> new CategoryResponse(category.getId(), category.getName()))
                 .toList()
         );
-        assertEquals(expected, actual);
+        assertThat(expected).isEqualTo(actual);
     }
 
     @Test
@@ -75,6 +76,6 @@ public class CategoryQueryServiceTest {
         List<String> actualNames = actual.categoryResponseList().stream()
                 .map(CategoryResponse::name)
                 .toList();
-        assertEquals(expected, actualNames);
+        assertThat(expected).isEqualTo(actualNames);
     }
 }
