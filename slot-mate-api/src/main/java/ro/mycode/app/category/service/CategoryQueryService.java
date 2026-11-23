@@ -5,5 +5,5 @@ import ro.mycode.app.category.exceptions.CategoryNotFoundException;
 
 public interface CategoryQueryService {
 
-    CategoryResponseList getAllCategories() throws CategoryNotFoundException;
+    CategoryResponseList getAllCategories();
 }

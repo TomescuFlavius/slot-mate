@@ -11,17 +11,20 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import ro.mycode.app.category.dtos.CategoryCreateRequest;
 import ro.mycode.app.category.dtos.CategoryResponse;
+import ro.mycode.app.category.dtos.CategoryResponseList;
 import ro.mycode.app.category.exceptions.CategoryAlreadyExistsException;
 import ro.mycode.app.category.service.CategoryCommandService;
 import ro.mycode.app.category.service.CategoryQueryService;
 import tools.jackson.databind.json.JsonMapper;
 
+import java.util.List;
 import java.util.UUID;
 import java.util.stream.Stream;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -55,6 +58,37 @@ class CategoryControllerTest {
         postCategory("Barber")
                 .andExpect(status().isCreated())
                 .andExpect(content().json(jsonMapper.writeValueAsString(response)));
+    }
+
+    @Test
+    void findAllCategories_whenEmpty_returnsOkAndEmptyList() throws Exception {
+        when(categoryQueryService.getAllCategories())
+                .thenReturn(new CategoryResponseList(List.of()));
+
+        mockMvc.perform(get("/api/categories")
+                        .accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(content().json("[]"));
+    }
+
+    @Test
+    void findAllCategories_whenPopulated_returnsOkAndCategoriesList() throws Exception {
+        // Adaptează argumentele constructorului CategoryResponse la câmpurile tale reale (ex. id, name, description)
+        List<CategoryResponse> categories = List.of(
+                new CategoryResponse(UUID.randomUUID(), "Frizerie"),
+                new CategoryResponse(UUID.randomUUID(), "Stomatologie")
+        );
+        when(categoryQueryService.getAllCategories())
+                .thenReturn(new CategoryResponseList(categories));
+
+        mockMvc.perform(get("/api/categories")
+                        .accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].name").value("Frizerie"))
+                .andExpect(jsonPath("$[1].name").value("Stomatologie"));
     }
 
     @Test

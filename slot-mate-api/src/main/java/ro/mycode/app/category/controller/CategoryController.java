@@ -7,33 +7,34 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import ro.mycode.app.category.dtos.CategoryCreateRequest;
 import ro.mycode.app.category.dtos.CategoryResponse;
-import ro.mycode.app.category.dtos.CategoryResponseList;
 import ro.mycode.app.category.service.CategoryCommandService;
 import ro.mycode.app.category.service.CategoryQueryService;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/categories")
 @Slf4j
 public class CategoryController {
-    private CategoryCommandService categoryCommandService;
-    private CategoryQueryService categoryQueryService;
+    private final CategoryCommandService categoryCommandService;
+    private final CategoryQueryService categoryQueryService;
 
     public CategoryController(CategoryCommandService categoryCommandService, CategoryQueryService categoryQueryService) {
         this.categoryCommandService = categoryCommandService;
         this.categoryQueryService = categoryQueryService;
-
     }
 
-    @GetMapping("/all")
-    public ResponseEntity<CategoryResponseList> findAllCategories() {
-        log.info("HTTP /api/v1/categories/all");
-        return ResponseEntity.status(HttpStatus.OK).body(categoryQueryService.getAllCategories());
+    @GetMapping
+    public ResponseEntity<List<CategoryResponse>> findAllCategories() {
+        log.info("HTTP GET /api/categories");
+        List<CategoryResponse> categories = categoryQueryService.getAllCategories().categoryResponseList();
+        return ResponseEntity.ok(categories);
     }
 
     @PostMapping
     public ResponseEntity<CategoryResponse> createCategory(@Valid @RequestBody CategoryCreateRequest categoryCreateRequest) {
         log.info("HTTP POST /api/categories");
-        return ResponseEntity.status(HttpStatus.CREATED).body(categoryCommandService.createCategory(categoryCreateRequest));
+        CategoryResponse created = categoryCommandService.createCategory(categoryCreateRequest);
+        return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
-
 }
