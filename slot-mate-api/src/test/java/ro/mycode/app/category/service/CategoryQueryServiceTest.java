@@ -44,21 +44,20 @@ public class CategoryQueryServiceTest {
 
         when(categoryRepository.findAll()).thenReturn(categories);
 
-        CategoryResponseList actual=categoryQueryService.getAllCategories();
-        CategoryResponseList expected= new CategoryResponseList
-                (categories.stream().sorted(Comparator.comparing(Category::getName))
+        List<CategoryResponse> actual=categoryQueryService.getAllCategories();
+        List<CategoryResponse> expected = categories.stream()
+                .sorted(Comparator.comparing(Category::getName))
                 .map(category -> new CategoryResponse(category.getId(), category.getName()))
-                .toList()
-        );
-        assertThat(expected).isEqualTo(actual);
+                .toList();
+        assertThat(actual).isEqualTo(expected);
     }
 
     @Test
     void getCategoriesReturnEmptyList() {
         when(categoryRepository.findAll()).thenReturn(new ArrayList<>());
-        CategoryResponseList actual = categoryQueryService.getAllCategories();
+        List<CategoryResponse> actual = categoryQueryService.getAllCategories();
         assertNotNull(actual);
-        assertTrue(actual.categoryResponseList().isEmpty());
+        assertTrue(actual.isEmpty());
     }
 
     @Test
@@ -70,10 +69,10 @@ public class CategoryQueryServiceTest {
 
         when(categoryRepository.findAll()).thenReturn(unsortedCategories);
 
-        CategoryResponseList actual = categoryQueryService.getAllCategories();
+        List<CategoryResponse> actual = categoryQueryService.getAllCategories();
 
         List<String> expected = List.of("B", "V", "Z");
-        List<String> actualNames = actual.categoryResponseList().stream()
+        List<String> actualNames = actual.stream()
                 .map(CategoryResponse::name)
                 .toList();
         assertThat(expected).isEqualTo(actualNames);

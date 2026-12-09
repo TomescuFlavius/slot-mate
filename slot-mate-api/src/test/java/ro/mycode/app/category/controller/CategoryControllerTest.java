@@ -5,6 +5,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -22,6 +23,7 @@ import java.util.UUID;
 import java.util.stream.Stream;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -63,7 +65,7 @@ class CategoryControllerTest {
     @Test
     void findAllCategories_whenEmpty_returnsOkAndEmptyList() throws Exception {
         when(categoryQueryService.getAllCategories())
-                .thenReturn(new CategoryResponseList(List.of()));
+                .thenReturn(List.of());
 
         mockMvc.perform(get("/api/categories")
                         .accept(MediaType.APPLICATION_JSON))
@@ -80,7 +82,7 @@ class CategoryControllerTest {
                 new CategoryResponse(UUID.randomUUID(), "Stomatologie")
         );
         when(categoryQueryService.getAllCategories())
-                .thenReturn(new CategoryResponseList(categories));
+                .thenReturn(new CategoryResponseList(categories).categoryResponseList());
 
         mockMvc.perform(get("/api/categories")
                         .accept(MediaType.APPLICATION_JSON))
@@ -134,6 +136,29 @@ class CategoryControllerTest {
                 .andExpect(status().isConflict())
                 .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
                 .andExpect(jsonPath("$.detail").value(CATEGORY_ALREADY_EXISTS_EXCEPTION));
+    }
+
+    @Test
+    void createCategoryReturns409WhenTheDatabaseRejectsADuplicate() throws Exception {
+        // Arrange: două cereri simultane trec de existsByName, iar constrângerea unică o respinge pe a doua
+        when(categoryCommandService.createCategory(any())).thenThrow(new DataIntegrityViolationException("duplicate"));
+
+        // Act + Assert
+        postCategory("Barber")
+                .andExpect(status().isConflict())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.detail").value(CATEGORY_ALREADY_EXISTS_EXCEPTION));
+    }
+
+    @Test
+    void createCategoryTrimsTheNameBeforeCallingTheService() throws Exception {
+        // Arrange
+        CategoryResponse response = new CategoryResponse(UUID.randomUUID(), "Barber");
+        when(categoryCommandService.createCategory(new CategoryCreateRequest("Barber"))).thenReturn(response);
+
+        // Act + Assert
+        postCategory("  Barber  ").andExpect(status().isCreated());
+        verify(categoryCommandService).createCategory(new CategoryCreateRequest("Barber"));
     }
 
     private ResultActions postCategory(String name) throws Exception {

@@ -27,7 +27,7 @@ public class CategoryController {
     @GetMapping
     public ResponseEntity<List<CategoryResponse>> findAllCategories() {
         log.info("HTTP GET /api/categories");
-        List<CategoryResponse> categories = categoryQueryService.getAllCategories().categoryResponseList();
+        List<CategoryResponse> categories = categoryQueryService.getAllCategories();
         return ResponseEntity.ok(categories);
     }
 

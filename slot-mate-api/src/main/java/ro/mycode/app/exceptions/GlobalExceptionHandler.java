@@ -1,5 +1,6 @@
 package ro.mycode.app.exceptions;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
@@ -11,6 +12,8 @@ import ro.mycode.app.category.exceptions.CategoryNotFoundException;
 
 import java.util.HashMap;
 import java.util.Map;
+
+import static ro.mycode.app.constants.ExceptionConstants.CATEGORY_ALREADY_EXISTS_EXCEPTION;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -28,6 +31,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(CategoryAlreadyExistsException.class)
     public ProblemDetail handleCategoryAlreadyExists(CategoryAlreadyExistsException exception) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, exception.getMessage());
+    }
+
+    // Race la unicitate: două cereri simultane trec de existsByName, iar constrângerea unică din DB o respinge pe a doua.
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ProblemDetail handleDataIntegrityViolation(DataIntegrityViolationException exception) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, CATEGORY_ALREADY_EXISTS_EXCEPTION);
     }
 
     @ExceptionHandler(CategoryNotFoundException.class)
