@@ -8,4 +8,8 @@ public record CategoryCreateRequest(
         @Size(max = 50, message = "Name must be at most 50 characters")
         String name
 )
-{}
+{
+    public CategoryCreateRequest {
+        if (name != null) name = name.strip();
+    }
+}
