@@ -8,4 +8,12 @@ spring:
       ddl-auto: update
     show-sql: true
 server:
-  port: ${PORT:8085}
+  port: ${PORT:8080}
+
+jwt:
+  secret: ${JWT_SECRET:aRCT8AhMZyohRNK4kAAICG5QqNzSsTHiFeoJwQDGIco=}
+
+app:
+  admin:
+    email: ${ADMIN_EMAIL:admin@slotmate.ro}
+    password: ${ADMIN_PASSWORD:password}
